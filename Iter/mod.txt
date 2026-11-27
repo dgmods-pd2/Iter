@@ -1,6 +1,6 @@
 {
   "blt_version": 2,
-  "name": "Iter",
+  "name": "Iter [DG Fork]",
   "description": "Improved navigation for all AIs, fixed a few levels.",
   "author": "TdlQ\n    code maintenance by BangL\n    thai translation by NewPJzuza\n    swedish translation by TheBreakingBenny\n    chinese translation by LR_Daring\n    spanish translation by Kilowide",
   "image": "tdlq.dds",
