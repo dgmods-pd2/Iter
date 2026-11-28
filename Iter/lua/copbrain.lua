@@ -75,7 +75,7 @@ function CopBrain:clbk_coarse_pathing_results(search_id, path)
 		if not my_data.itr_direct_to_pos then
 			path[1][2] = data.m_pos
 
-			if objective and objective.follow_unit then
+			if objective and alive(objective.follow_unit) then
 				path[#path][2] = objective.follow_unit:position()
 			end
 
@@ -96,6 +96,7 @@ function CopBrain:clbk_pathing_results(search_id, path)
 			if walk_action and walk_action:itr_append_next_step(path) then
 				self._logic_data.pathing_results[search_id] = nil
 				my_data.processing_advance_path = nil
+				my_data.advance_path = nil
 				if my_data.coarse_path_index >= #my_data.coarse_path - 2 then
 					if self._logic_data.objective then
 						local end_rot = self._logic_data.objective.rot

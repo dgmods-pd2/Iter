@@ -403,8 +403,11 @@ end
 local itr_original_coplogictravel_begincoarsepathing = CopLogicTravel._begin_coarse_pathing
 function CopLogicTravel._begin_coarse_pathing(data, my_data)
 	local obj = data.objective
-	if obj and obj.pos and obj.nav_seg and managers.navigation:get_nav_seg_from_pos(obj.pos) ~= obj.nav_seg then
-		obj.pos = nil
+	if obj and obj.pos and obj.nav_seg then
+		local pos_seg = managers.navigation:get_nav_seg_from_pos(obj.pos, true)
+		if pos_seg and pos_seg ~= obj.nav_seg then
+			obj.pos = nil
+		end
 	end
 
 	itr_original_coplogictravel_begincoarsepathing(data, my_data)

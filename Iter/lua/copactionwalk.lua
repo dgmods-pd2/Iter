@@ -156,6 +156,7 @@ if Network:is_server() then
 			local oldest_t = navlink_element.itr_navlink_queue_previous_oldest_t
 			if not oldest_t or wait_since_t <= oldest_t then
 				navlink_element.itr_reserved_by_unit = self._unit
+				self.itr_reserved_navlink_element = navlink_element
 				return true
 			end
 		elseif user:key() == self._unit:key() then
@@ -174,7 +175,8 @@ if Network:is_server() then
 		elseif old_navlink_element.itr_navlink_queue_length and old_navlink_element.itr_navlink_queue_length > 0 then
 			self.itr_reroute_t = t
 			local alt_navlink_c_class, alt_navlink_element = self:itr_get_alternate_navlink(old_navlink_element)
-			if alt_navlink_element and not alt_navlink_element.itr_reserved_by_unit then
+			local alt_user = alt_navlink_element and alt_navlink_element.itr_reserved_by_unit
+			if alt_navlink_element and (not alive(alt_user) or alt_user:id() == -1) then
 				local new_navpoint = {
 					element = alt_navlink_element,
 					c_class = alt_navlink_c_class
@@ -183,6 +185,7 @@ if Network:is_server() then
 				if self._next_is_nav_link then
 					self._next_is_nav_link = nil
 					self._end_of_curved_path = nil
+					self._end_of_path = nil
 					if invalid_after_navlink then
 						self._simplified_path = {
 							self._simplified_path[1],
@@ -334,6 +337,10 @@ if Network:is_server() then
 	local itr_original_CopActionWalk_onexit = CopActionWalk.on_exit
 	function CopActionWalk:on_exit()
 		self.itr_path_ahead = false
+		if self.itr_reserved_navlink_element then
+			self:itr_clear_navlink_reservation(self.itr_reserved_navlink_element)
+			self.itr_reserved_navlink_element = nil
+		end
 		if self._next_is_nav_link then
 			self:itr_clear_navlink_reservation(self._next_is_nav_link.element)
 		end
@@ -357,7 +364,10 @@ function CopActionWalk:itr_delete_path_ahead()
 		if pos == self.itr_step_pos then
 			i = i + 1
 			while s_path[i] do
-				table.remove(s_path, i)
+				local step = table.remove(s_path, i)
+				if type(step) == 'table' and step.element and self.itr_clear_navlink_reservation then
+					self:itr_clear_navlink_reservation(step.element)
+				end
 			end
 			break
 		end
